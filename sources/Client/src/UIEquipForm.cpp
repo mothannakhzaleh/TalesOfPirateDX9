@@ -33,6 +33,9 @@
 #include "UINpcTradeForm.h"
 #include "WorldScene.h"
 #include "UICozeForm.h"
+#include "UIMemo.h"
+
+#include <sstream>
 
 using namespace std;
 
@@ -355,9 +358,11 @@ bool CEquipMgr::Init()
 	}
 	
 	frmItemSpy = _FindForm("frmItemSpy");   // ���߱���
+	if( !frmItemSpy ) return false;
 	frmItemSpy->evtShow = _evtSpyFormShow;
 	frmItemSpy->evtClose = _evtSpyFormClose;
-	if( !frmItemSpy ) 		return false;  
+	memoSpyDetails = dynamic_cast<CMemo*>(frmItemSpy->Find("memInspectDetails"));
+	if( !memoSpyDetails ) return Error( g_oLangRec.GetString(45), frmItemSpy->GetName(), "memInspectDetails" );
 	//frmItemSpy->evtShow = _evtItemFormShow;   
 	//frmItemSpy->evtClose = _evtItemFormClose;
 	//frmItemSpy->evtEntrustMouseEvent = _evtItemFormMouseEvent;
@@ -638,6 +643,14 @@ void CEquipMgr::LoadingCall()
 
 void CEquipMgr::SynSkillBag(DWORD dwCharID, stNetSkillBag *pSSkillBag)
 {
+	if( eqSpyTarget && frmItemSpy && frmItemSpy->GetIsShow() && eqSpyTarget->IsValid()
+		&& eqSpyTarget->getAttachID()==dwCharID && pSSkillBag
+		&& pSSkillBag->chType==enumSYN_SKILLBAG_INIT )
+	{
+		UpdateSpyDetails( eqSpyTarget, pSSkillBag );
+		return;
+	}
+
     CCharacter * pCha = g_stUIBoat.GetHuman();
 	if( !pCha || pCha->getAttachID()!=dwCharID) 
 	{
@@ -846,12 +859,13 @@ void CEquipMgr::UpdataEquip( const stNetChangeChaPart& SPart, CCharacter* pCha )
 
 void CEquipMgr::UpdataEquipSpy( const stNetChangeChaPart& SPart, CCharacter* pCha )
 {     
+	if( !pCha || !pCha->IsValid() ) return;
     // Ĭ��װ����ռװ����
 	eqSpyTarget = pCha;
 	
 	CLabel* labTitle = (CLabel*)frmItemSpy->Find( "labTitle" );
 	char buf[64];
-	sprintf(buf,"Stalk - %s",pCha->getName());
+	sprintf(buf,"Inspect - %s",pCha->getName());
 	labTitle->SetCaption(buf);
 	
 	
@@ -867,8 +881,107 @@ void CEquipMgr::UpdataEquipSpy( const stNetChangeChaPart& SPart, CCharacter* pCh
     }
 	
 	frmItemSpy->Show();
-	
-	
+	UpdateSpyDetails( pCha, NULL );
+}
+
+void CEquipMgr::UpdateSpyDetails(CCharacter* pCha, stNetSkillBag* pSkillBag)
+{
+	if( !memoSpyDetails || !pCha || !pCha->IsValid() ) return;
+
+	std::ostringstream details;
+	SGameAttr* pAttr = pCha->getGameAttr();
+	if( pAttr )
+	{
+		details << "Level " << pAttr->get(ATTR_LV) << " | "
+			<< g_GetJobName(static_cast<short>(pAttr->get(ATTR_JOB)))
+			<< "_HP " << pAttr->get(ATTR_HP) << " / " << pAttr->get(ATTR_MXHP)
+			<< "_SP " << pAttr->get(ATTR_SP) << " / " << pAttr->get(ATTR_MXSP)
+			<< "_Primary stats_STR " << pAttr->get(ATTR_STR)
+			<< "_DEX " << pAttr->get(ATTR_DEX)
+			<< "_AGI " << pAttr->get(ATTR_AGI)
+			<< "_CON " << pAttr->get(ATTR_CON)
+			<< "_STA " << pAttr->get(ATTR_STA)
+			<< "_LUK " << pAttr->get(ATTR_LUK)
+			<< "_Combat stats_Attack " << pAttr->get(ATTR_MNATK) << "-" << pAttr->get(ATTR_MXATK)
+			<< "_Defense " << pAttr->get(ATTR_DEF)
+			<< "_Hit " << pAttr->get(ATTR_HIT)
+			<< "_Dodge " << pAttr->get(ATTR_FLEE);
+	}
+	else
+	{
+		details << "Stats are not available yet";
+	}
+
+	struct stInspectSlot { int nSlot; const char* szName; };
+	static const stInspectSlot equipmentSlots[] =
+	{
+		{ enumEQUIP_HEAD, "Head" }, { enumEQUIP_FACE, "Face" }, { enumEQUIP_BODY, "Body" },
+		{ enumEQUIP_GLOVE, "Gloves" }, { enumEQUIP_SHOES, "Shoes" }, { enumEQUIP_NECK, "Neck" },
+		{ enumEQUIP_RHAND, "Weapon" }, { enumEQUIP_LHAND, "Offhand" },
+		{ enumEQUIP_HAND1, "Ring 1" }, { enumEQUIP_HAND2, "Ring 2" },
+		{ enumEQUIP_Jewelry1, "Bracelet 1" }, { enumEQUIP_Jewelry2, "Bracelet 2" },
+		{ enumEQUIP_Jewelry3, "Belt" }, { enumEQUIP_Jewelry4, "Handguard" },
+		{ enumEQUIP_WING, "Wings" }, { enumEQUIP_CLOAK, "Cloak" },
+		{ enumEQUIP_FAIRY, "Fairy" }, { enumEQUIP_REAR, "Rear fairy" }, { enumEQUIP_MOUNT, "Mount" }
+	};
+	static const stInspectSlot apparelSlots[] =
+	{
+		{ enumEQUIP_HEADAPP, "Head" }, { enumEQUIP_FACEAPP, "Face" }, { enumEQUIP_BODYAPP, "Body" },
+		{ enumEQUIP_GLOVEAPP, "Gloves" }, { enumEQUIP_SHOESAPP, "Shoes" },
+		{ enumEQUIP_FAIRYAPP, "Fairy" }, { enumEQUIP_GLOWAPP, "Glow" },
+		{ enumEQUIP_DAGGERAPP, "Dagger" }, { enumEQUIP_GUNAPP, "Gun" },
+		{ enumEQUIP_SWORD1APP, "Sword" }, { enumEQUIP_GREATSWORDAPP, "Great sword" },
+		{ enumEQUIP_STAFFAPP, "Staff" }, { enumEQUIP_BOWAPP, "Bow" },
+		{ enumEQUIP_SWORD2APP, "Two-hand sword" }, { enumEQUIP_SHIELDAPP, "Shield" }
+	};
+
+	const stNetChangeChaPart& part = pCha->GetPart();
+	const CChaRecord* pDefaultCha = pCha->GetDefaultChaInfo();
+	details << "_Equipped items";
+	for( int i=0; i<sizeof(equipmentSlots)/sizeof(equipmentSlots[0]); ++i )
+	{
+		const int slot = equipmentSlots[i].nSlot;
+		const int itemID = part.SLink[slot].sID;
+		if( itemID<=0 || itemID==enumEQUIP_BOTH_HAND ) continue;
+		if( pDefaultCha && slot<enumEQUIP_PART_NUM && itemID==pDefaultCha->sSkinInfo[slot] ) continue;
+		CItemRecord* pItem = GetItemRecordInfo(itemID);
+		if( pItem ) details << "_" << equipmentSlots[i].szName << ": " << pItem->szName;
+	}
+
+	details << "_Apparel";
+	bool hasApparel = false;
+	for( int i=0; i<sizeof(apparelSlots)/sizeof(apparelSlots[0]); ++i )
+	{
+		const int itemID = part.SLink[apparelSlots[i].nSlot].sID;
+		if( itemID<=0 || itemID==enumEQUIP_BOTH_HAND ) continue;
+		CItemRecord* pItem = GetItemRecordInfo(itemID);
+		if( pItem )
+		{
+			details << "_" << apparelSlots[i].szName << ": " << pItem->szName;
+			hasApparel = true;
+		}
+	}
+	if( !hasApparel ) details << "_No apparel equipped";
+
+	details << "_Skills";
+	if( !pSkillBag ) details << "_Loading skills...";
+	else
+	{
+		SSkillGridEx* pSkills = pSkillBag->SBag.GetValue();
+		int skillCount = pSkillBag->SBag.GetCount();
+		if( skillCount > 64 ) skillCount = 64;
+		if( skillCount == 0 ) details << "_No skills found";
+		for( int i=0; i<skillCount; ++i )
+		{
+			CSkillRecord* pSkill = GetSkillRecordInfo(pSkills[i].sID);
+			if( pSkill )
+				details << "_" << pSkill->szName << " Lv " << static_cast<int>(pSkills[i].chLv);
+		}
+	}
+
+	memoSpyDetails->SetCaption(details.str().c_str());
+	memoSpyDetails->ProcessCaption();
+	memoSpyDetails->Refresh();
 }
 
 bool CEquipMgr::_UpdataEquipSpy( SItemGrid& Item, int nLink )

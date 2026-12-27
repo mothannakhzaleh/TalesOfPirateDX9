@@ -10,6 +10,7 @@ struct stNetSkillBag;
 
 namespace GUI
 {
+class CMemo;
 class CItemCommand;
 
 // 技能，道具，快捷方式，装备
@@ -84,6 +85,7 @@ private:
 	void			RefreshUpgrade();
 	void			RefreshSkillJob( int nJob );
 	void			RenderSpy(int x,int y);
+	void			UpdateSpyDetails(CCharacter* pCha, stNetSkillBag* pSkillBag);
 	void			RenderCha(int x,int y);
 	void 			RenderModel(int x, int y, CCharacter* original, CCharacter* model, int rotation, bool refresh = false);
 	
@@ -149,6 +151,7 @@ private:
 	CCheckBox* chkLinkEqForm;
 	
 	CForm*			frmItemSpy;					// 道具表单
+	CMemo*			memoSpyDetails;
 	CGoodsGrid*     grdItem;					// 道具栏
 	COneCommand*    cnmEquip[enumEQUIP_NUM];    // 装备栏
 	COneCommand*    cnmEquipSpy[enumEQUIP_NUM];    // 装备栏

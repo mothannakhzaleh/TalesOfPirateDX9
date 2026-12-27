@@ -422,6 +422,22 @@ void CCharacter::ProcessPacket(unsigned short usCmd, RPACKET pk)
 		}
 		break;
 		//daily buff request to open ui
+	case CMD_CM_PLAYER_INSPECT:
+	{
+		const DWORD dwTargetID = READ_LONG(pk);
+		SubMap* pSubMap = GetSubMap();
+		if( !IsPlayerCha() || !pSubMap ) break;
+
+		CCharacter* pTarget = pSubMap->FindCharacter( dwTargetID, GetShape().centre );
+		if( !pTarget || !pTarget->IsPlayerCha() || pTarget->IsBoat() || pTarget->IsHide() || pTarget==GetPlyMainCha() ) break;
+
+		WPACKET packet = GETWPACKET();
+		WRITE_CMD( packet, CMD_MC_SYNSKILLBAG );
+		WRITE_LONG( packet, pTarget->GetID() );
+		pTarget->WriteSkillbag( packet, enumSYN_SKILLBAG_INIT );
+		ReflectINFof( this, packet );
+		break;
+	}
 	case CMD_CM_DailyBuffRequest: {
 		CCharacter* pCMainCha = GetPlyMainCha();
 		CPlayer* pCPly = GetPlayer();

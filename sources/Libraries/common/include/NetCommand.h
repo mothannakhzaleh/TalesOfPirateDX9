@@ -152,6 +152,7 @@
 #define CMD_CM_ITEM_LOTTERY_ASR	CMD_CM_BASE + 96	// ��Ʊ�趨Ӧ��
 #define CMD_CM_RANK				CMD_CM_BASE + 97
 #define CMD_CM_DailyBuffRequest	CMD_CM_BASE + 110
+#define CMD_CM_PLAYER_INSPECT	CMD_CM_BASE + 111	// Request a nearby player's public skills for the inspect window
 
 // End
 
