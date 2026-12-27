@@ -441,6 +441,15 @@ void CS_RequestTrade( BYTE byType, DWORD dwCharID )
 	g_NetIF->SendPacketMessage( packet );
 }
 
+void CS_RequestPlayerInspect( DWORD dwCharID )
+{
+	WPacket packet = g_NetIF->GetWPacket();
+	packet.WriteCmd( CMD_CM_PLAYER_INSPECT );
+	packet.WriteLong( dwCharID );
+
+	g_NetIF->SendPacketMessage( packet );
+}
+
 void CS_AcceptTrade( BYTE byType, DWORD dwCharID )
 {
 	WPacket packet = g_NetIF->GetWPacket();

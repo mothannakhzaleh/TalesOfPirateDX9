@@ -1460,11 +1460,14 @@ void CStartMgr::_evtPopMenu(CGuiData *pSender, int x, int y, DWORD key)
 			// ��ʦ����ͽʱ����˫���������
 			g_pGameApp->SysInfo(g_oLangRec.GetString(888));
 		}
-	}else if (str=="Check Eq"){
-		//TODO  - Move this to a different form ?.
+	}else if (str=="Inspect"){
 		CCharacter * pCha = (CCharacter*)mainMouseRight->GetPointer();
 		CCharacter * pMain = CGameScene::GetMainCha();
-		g_stUIEquip.UpdataEquipSpy( pCha->GetPart(), pCha );
+		if( pCha && pMain && pCha!=pMain && pCha->IsValid() && pCha->IsPlayer() )
+		{
+			g_stUIEquip.UpdataEquipSpy( pCha->GetPart(), pCha );
+			CS_RequestPlayerInspect( pCha->getAttachID() );
+		}
 	}else if (str=="Follow")
 	{
 		CWorldScene* pScene = dynamic_cast<CWorldScene*>(g_pGameApp->GetCurScene());
@@ -1638,7 +1641,7 @@ void  CStartMgr::PopMenu( CCharacter* pCha )
 				pItem->SetIsHide(pCha->IsMonster());
 				pItem->SetIsEnabled( pMain!=pCha && pCha->IsPlayer() && pMain->getGameAttr() && pMain->getGameAttr()->get(ATTR_LV) > 40 );
 							//&& pCha->getGameAttr()  && pCha->getGameAttr()->get(ATTR_LV) <= 40 );
-			}else if( stricmp( pItem->GetString(), "Check Eq" )==0 ){
+			}else if( stricmp( pItem->GetString(), "Inspect" )==0 ){
 				if (pCha->IsPlayer()){ // pMain->getGMLv()	 == 99  Enabling for Non-GMs Mdr.st May 2020 - FPO Alpha
 					pItem->SetIsEnabled( pMain!=pCha );
 					pItem->SetIsHide(false);

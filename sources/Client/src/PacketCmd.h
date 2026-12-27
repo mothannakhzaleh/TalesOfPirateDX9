@@ -170,6 +170,7 @@ extern void CS_BuyGoods( DWORD dwNpcID, DWORD dwBoatID, BYTE byItemType, BYTE by
 
 // ��ɫ����,�����е�����ID��Ϊ��ǰ��WorldID,ͨ������byType֪���Ǵ��Ļ��ս��׻����˵ĵ��߽���
 extern void	CS_RequestTrade( BYTE byType, DWORD dwCharID );
+extern void	CS_RequestPlayerInspect( DWORD dwCharID );
 extern void	CS_AcceptTrade( BYTE byType, DWORD dwCharID );
 extern void	CS_AddItem( BYTE byType, DWORD dwCharID, BYTE byOpType, BYTE byIndex, BYTE byItemIndex, BYTE byCount );
 extern void	CS_AddMoney( BYTE byType, DWORD dwCharID, BYTE byOpType, DWORD dwMoney );
